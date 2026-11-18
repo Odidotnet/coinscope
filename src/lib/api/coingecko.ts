@@ -1,0 +1,183 @@
+// ============================================================
+// CoinScope — CoinGecko API Client
+// ============================================================
+// Wraps CoinGecko REST API with:
+//   - Automatic retries with exponential backoff
+//   - Rate limit awareness (429 handling)
+//   - Type-safe responses
+// ============================================================
+
+import { Coin, CoinDetail, GlobalMarketData, OHLCVData, TrendingCoin } from "@/lib/types";
+import { buildQueryString, sleep } from "@/lib/utils/formatters";
+
+const BASE_URL =
+  process.env.COINGECKO_API_KEY
+    ? process.env.COINGECKO_PRO_BASE_URL ?? "https://pro-api.coingecko.com/api/v3"
+    : process.env.COINGECKO_BASE_URL ?? "https://api.coingecko.com/api/v3";
+
+const API_KEY = process.env.COINGECKO_API_KEY;
+
+// ── Internal fetch with retry ───────────────────────────────
+
+async function cgFetch<T>(
+  path: string,
+  params: Record<string, string | number | boolean | undefined> = {},
+  retries = 3
+): Promise<T> {
+  const qs = buildQueryString(params);
+  const url = `${BASE_URL}${path}${qs}`;
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+  };
+  if (API_KEY) {
+    headers["x-cg-pro-api-key"] = API_KEY;
+  }
+
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers,
+        next: { revalidate: 0 }, // We handle caching ourselves via Redis
+      });
+
+      if (res.status === 429) {
+        // Rate limited — wait and retry
+        const retryAfter = Number(res.headers.get("Retry-After") ?? "60");
+        console.warn(`[CoinGecko] Rate limited. Retrying in ${retryAfter}s...`);
+        await sleep(retryAfter * 1000);
+        continue;
+      }
+
+      if (!res.ok) {
+        throw new Error(`CoinGecko API error: ${res.status} ${res.statusText}`);
+      }
+
+      return res.json() as Promise<T>;
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error(String(err));
+      if (attempt < retries - 1) {
+        // Exponential backoff: 1s, 2s, 4s
+        await sleep(Math.pow(2, attempt) * 1000);
+      }
+    }
+  }
+
+  throw lastError ?? new Error("CoinGecko fetch failed after retries");
+}
+
+// ── Public API ──────────────────────────────────────────────
+
+/**
+ * Fetch paginated list of coins with market data.
+ */
+export async function getCoinsMarkets(opts: {
+  currency?: string;
+  page?: number;
+  perPage?: number;
+  sparkline?: boolean;
+  priceChangePercentage?: string;
+  category?: string;
+  order?: string;
+}): Promise<Coin[]> {
+  return cgFetch<Coin[]>("/coins/markets", {
+    vs_currency: opts.currency ?? "usd",
+    page: opts.page ?? 1,
+    per_page: opts.perPage ?? 50,
+    sparkline: opts.sparkline ?? true,
+    price_change_percentage: opts.priceChangePercentage ?? "1h,24h,7d",
+    ...(opts.category ? { category: opts.category } : {}),
+    order: opts.order ?? "market_cap_desc",
+  });
+}
+
+/**
+ * Fetch detailed data for a single coin.
+ */
+export async function getCoinDetail(id: string): Promise<CoinDetail> {
+  return cgFetch<CoinDetail>(`/coins/${id}`, {
+    localization: false,
+    tickers: false,
+    market_data: true,
+    community_data: false,
+    developer_data: false,
+    sparkline: true,
+  });
+}
+
+/**
+ * Fetch OHLCV (candlestick) data for a coin.
+ */
+export async function getCoinOHLC(
+  id: string,
+  currency = "usd",
+  days: number | "max" = 7
+): Promise<OHLCVData[]> {
+  const raw = await cgFetch<[number, number, number, number, number][]>(
+    `/coins/${id}/ohlc`,
+    { vs_currency: currency, days }
+  );
+  return raw.map(([timestamp, open, high, low, close]) => ({
+    timestamp,
+    open,
+    high,
+    low,
+    close,
+  }));
+}
+
+/**
+ * Fetch market chart data (prices, volumes) over time.
+ */
+export async function getCoinMarketChart(
+  id: string,
+  currency = "usd",
+  days: number | "max" = 7
+): Promise<{ prices: [number, number][]; total_volumes: [number, number][] }> {
+  return cgFetch(`/coins/${id}/market_chart`, {
+    vs_currency: currency,
+    days,
+    interval: days <= 1 ? "minute" : days <= 90 ? "hourly" : "daily",
+  });
+}
+
+/**
+ * Fetch global crypto market data.
+ */
+export async function getGlobalMarket(): Promise<GlobalMarketData> {
+  return cgFetch<GlobalMarketData>("/global");
+}
+
+/**
+ * Fetch trending coins (top 7 by search volume).
+ */
+export async function getTrendingCoins(): Promise<{ coins: TrendingCoin[] }> {
+  return cgFetch<{ coins: TrendingCoin[] }>("/search/trending");
+}
+
+/**
+ * Search for coins by query string.
+ */
+export async function searchCoins(query: string): Promise<{
+  coins: { id: string; name: string; symbol: string; thumb: string; market_cap_rank: number }[];
+}> {
+  return cgFetch("/search", { query });
+}
+
+/**
+ * Fetch simple prices for multiple coins.
+ */
+export async function getSimplePrices(
+  ids: string[],
+  currencies = ["usd"],
+  includeChange = true
+): Promise<Record<string, Record<string, number>>> {
+  return cgFetch("/simple/price", {
+    ids: ids.join(","),
+    vs_currencies: currencies.join(","),
+    include_24hr_change: includeChange,
+    include_last_updated_at: true,
+  });
+}

@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CoinScope 🪙
+
+> Real-time cryptocurrency market intelligence platform
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | Next.js 16, React 19, TypeScript, Tailwind CSS v4 |
+| **UI** | shadcn/ui (customized) |
+| **State** | TanStack Query v5 + Zustand |
+| **Backend** | Next.js API Routes, Node.js |
+| **Database** | PostgreSQL via Supabase |
+| **Cache** | Redis via Upstash |
+| **APIs** | CoinGecko, CoinMarketCap, Binance WebSocket |
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set up environment variables
+
+```bash
+cp .env.example .env.local
+# Fill in your API keys in .env.local
+```
+
+Required variables:
+- `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase anon key
+- `SUPABASE_SERVICE_ROLE_KEY` — Supabase service role (server-only)
+- `UPSTASH_REDIS_REST_URL` — Upstash Redis URL
+- `UPSTASH_REDIS_REST_TOKEN` — Upstash Redis token
+- `COINGECKO_API_KEY` — Optional (free tier works without it)
+
+### 3. Run the database migration
+
+Apply `supabase/migrations/001_initial_schema.sql` in your Supabase SQL editor.
+
+### 4. Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+├── app/                  # Next.js App Router
+│   ├── api/              # REST API routes
+│   ├── (dashboard)/      # Main app pages
+│   └── (auth)/           # Auth pages
+├── components/           # React components
+│   ├── ui/               # shadcn/ui primitives
+│   ├── layout/           # Header, Sidebar, Footer
+│   ├── market/           # Market-specific components
+│   └── providers/        # App providers
+├── hooks/                # Custom React hooks
+├── lib/
+│   ├── api/              # External API clients
+│   ├── cache/            # Redis caching layer
+│   ├── db/               # Supabase client
+│   ├── types/            # TypeScript types
+│   └── utils/            # Helper functions
+├── store/                # Zustand state stores
+└── config/               # App constants
+supabase/
+└── migrations/           # SQL migrations
+```
 
-## Learn More
+## Sprint Progress
 
-To learn more about Next.js, take a look at the following resources:
+- [x] **Sprint 1** — Foundation (project setup, DB schema, API layer, caching)
+- [ ] **Sprint 2** — Market Overview UI (coin table, charts, live prices)
+- [ ] **Sprint 3** — Polish (responsive, SEO, deploy)
+- [ ] **Sprint 4** — Auth + Watchlist + Portfolio
+- [ ] **Sprint 5** — Alerts + Analytics
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API Endpoints
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/coins` | Paginated coin market list |
+| GET | `/api/coins/:id` | Single coin detail |
+| GET | `/api/market` | Global market stats |
+| GET | `/api/trending` | Trending coins |
+| GET | `/api/search?q=` | Search coins |

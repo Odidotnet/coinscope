@@ -1,26 +1,191 @@
+/* ============================================================
+   CoinScope — Global Styles & Design System
+   Built on Tailwind CSS v4 + shadcn/ui token system
+   ============================================================ */
+
 @import "tailwindcss";
 
+/* ── CSS Custom Properties (Design Tokens) ──────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand colors */
+  --brand-primary:     220 100% 60%;     /* Electric blue */
+  --brand-secondary:   258 90%  65%;     /* Violet accent */
+  --brand-accent:      165 80%  45%;     /* Emerald */
+
+  /* Base palette — Light mode */
+  --background:        0   0%   100%;
+  --foreground:        222 20%   10%;
+  --card:              0   0%   100%;
+  --card-foreground:   222 20%   10%;
+  --popover:           0   0%   100%;
+  --popover-foreground:222 20%   10%;
+  --primary:           220 100%  60%;
+  --primary-foreground:0   0%   100%;
+  --secondary:         220 15%   96%;
+  --secondary-foreground:220 20% 15%;
+  --muted:             220 15%   96%;
+  --muted-foreground:  220 10%   50%;
+  --accent:            220 15%   94%;
+  --accent-foreground: 220 20%   15%;
+  --destructive:       0   85%   60%;
+  --destructive-foreground: 0 0% 100%;
+  --border:            220 13%   91%;
+  --input:             220 13%   91%;
+  --ring:              220 100%  60%;
+
+  /* Radius */
+  --radius: 0.75rem;
+
+  /* Market colors */
+  --price-up:          165 70%   40%;   /* Green for positive change */
+  --price-down:        0   75%   55%;   /* Red for negative change */
+  --price-neutral:     220 10%   50%;
 }
 
+.dark {
+  /* Base palette — Dark mode (CoinGecko-inspired dark) */
+  --background:        222 22%    8%;
+  --foreground:        210 20%   92%;
+  --card:              222 20%   11%;
+  --card-foreground:   210 20%   92%;
+  --popover:           222 20%   11%;
+  --popover-foreground:210 20%   92%;
+  --primary:           220 100%  60%;
+  --primary-foreground:0   0%   100%;
+  --secondary:         222 20%   15%;
+  --secondary-foreground:210 15% 85%;
+  --muted:             222 20%   15%;
+  --muted-foreground:  220 10%   55%;
+  --accent:            222 20%   18%;
+  --accent-foreground: 210 20%   92%;
+  --destructive:       0   75%   50%;
+  --destructive-foreground: 0 0% 100%;
+  --border:            222 15%   20%;
+  --input:             222 15%   20%;
+  --ring:              220 100%  60%;
+
+  --price-up:          165 70%   50%;
+  --price-down:        0   75%   60%;
+}
+
+/* ── Tailwind v4 Theme Mapping ───────────────────────────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background:          hsl(var(--background));
+  --color-foreground:          hsl(var(--foreground));
+  --color-card:                hsl(var(--card));
+  --color-card-foreground:     hsl(var(--card-foreground));
+  --color-popover:             hsl(var(--popover));
+  --color-popover-foreground:  hsl(var(--popover-foreground));
+  --color-primary:             hsl(var(--primary));
+  --color-primary-foreground:  hsl(var(--primary-foreground));
+  --color-secondary:           hsl(var(--secondary));
+  --color-secondary-foreground:hsl(var(--secondary-foreground));
+  --color-muted:               hsl(var(--muted));
+  --color-muted-foreground:    hsl(var(--muted-foreground));
+  --color-accent:              hsl(var(--accent));
+  --color-accent-foreground:   hsl(var(--accent-foreground));
+  --color-destructive:         hsl(var(--destructive));
+  --color-border:              hsl(var(--border));
+  --color-input:               hsl(var(--input));
+  --color-ring:                hsl(var(--ring));
+  --color-price-up:            hsl(var(--price-up));
+  --color-price-down:          hsl(var(--price-down));
+
+  --radius-sm:   calc(var(--radius) - 4px);
+  --radius-md:   calc(var(--radius) - 2px);
+  --radius-lg:   var(--radius);
+  --radius-xl:   calc(var(--radius) + 4px);
+  --radius-2xl:  calc(var(--radius) + 8px);
+
+  --font-sans:   var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono:   var(--font-geist-mono), "Fira Code", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Base Styles ─────────────────────────────────────────── */
+* {
+  border-color: hsl(var(--border));
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  font-feature-settings: "rlig" 1, "calt" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbar Styling ───────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* ── Focus styles ────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* ── Price change utilities ──────────────────────────────── */
+.price-up   { color: hsl(var(--price-up)); }
+.price-down { color: hsl(var(--price-down)); }
+
+/* ── Glass card effect ───────────────────────────────────── */
+.glass-card {
+  background: hsl(var(--card) / 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border) / 0.6);
+}
+
+/* ── Gradient text ───────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--primary)) 0%,
+    hsl(var(--brand-secondary)) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Shimmer skeleton animation ─────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 25%,
+    hsl(var(--accent)) 50%,
+    hsl(var(--muted)) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Number font variant ─────────────────────────────────── */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
