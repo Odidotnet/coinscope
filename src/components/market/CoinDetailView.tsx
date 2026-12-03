@@ -181,11 +181,11 @@ export function CoinDetailView({ coinId }: CoinDetailViewProps) {
     ),
     ...(coin?.links?.twitter_screen_name
       ? [
-          {
-            label: "X (Twitter)",
-            url: `https://x.com/${coin.links.twitter_screen_name}`,
-          },
-        ]
+        {
+          label: "X (Twitter)",
+          url: `https://x.com/${coin.links.twitter_screen_name}`,
+        },
+      ]
       : []),
     ...(coin?.links?.subreddit_url
       ? [{ label: "Reddit", url: coin.links.subreddit_url }]
@@ -380,7 +380,7 @@ export function CoinDetailView({ coinId }: CoinDetailViewProps) {
                     {chartTab === "price" ? (
                       <PriceChart coinId={coin.id} />
                     ) : (
-                      <TradingViewWidget symbol={coin.symbol} height={440} />
+                      <TradingViewWidget symbol={coin.symbol} height={580} />
                     )}
                   </CardContent>
                 </Card>
@@ -406,8 +406,8 @@ export function CoinDetailView({ coinId }: CoinDetailViewProps) {
                               item.value == null
                                 ? "text-muted-foreground"
                                 : item.value >= 0
-                                ? "price-up"
-                                : "price-down"
+                                  ? "price-up"
+                                  : "price-down"
                             )}
                           >
                             {formatPercentage(item.value)}

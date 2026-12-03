@@ -15,7 +15,7 @@ interface TradingViewWidgetProps {
 
 export function TradingViewWidget({
   symbol,
-  height = 460,
+  height = 580,
 }: TradingViewWidgetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { resolvedTheme } = useTheme();
@@ -45,7 +45,9 @@ export function TradingViewWidget({
         : `BINANCE:${cleanSym}USDT`;
 
     script.innerHTML = JSON.stringify({
-      autosize: true,
+      autosize: false,
+      width: "100%",
+      height,
       symbol: tvSymbol,
       interval: "60",
       timezone: "Etc/UTC",
