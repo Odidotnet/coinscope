@@ -79,7 +79,7 @@ supabase/
 
 - [x] **Sprint 1** — Foundation (project setup, DB schema, API layer, caching)
 - [x] **Sprint 2** — Market Overview UI (coin table, charts, live prices)
-- [ ] **Sprint 3** — Polish (responsive, SEO, deploy)
+- [x] **Sprint 3** — Polish (responsive, SEO, deploy)
 - [ ] **Sprint 4** — Auth + Watchlist + Portfolio
 - [ ] **Sprint 5** — Alerts + Analytics
 
