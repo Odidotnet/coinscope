@@ -78,7 +78,7 @@ supabase/
 ## Sprint Progress
 
 - [x] **Sprint 1** — Foundation (project setup, DB schema, API layer, caching)
-- [ ] **Sprint 2** — Market Overview UI (coin table, charts, live prices)
+- [x] **Sprint 2** — Market Overview UI (coin table, charts, live prices)
 - [ ] **Sprint 3** — Polish (responsive, SEO, deploy)
 - [ ] **Sprint 4** — Auth + Watchlist + Portfolio
 - [ ] **Sprint 5** — Alerts + Analytics
@@ -89,6 +89,7 @@ supabase/
 |---|---|---|
 | GET | `/api/coins` | Paginated coin market list |
 | GET | `/api/coins/:id` | Single coin detail |
+| GET | `/api/coins/:id/chart` | Historical price & volume chart data |
 | GET | `/api/market` | Global market stats |
 | GET | `/api/trending` | Trending coins |
 | GET | `/api/search?q=` | Search coins |

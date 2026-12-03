@@ -1,10 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Enable static route caching
-  cacheComponents: true,
-  // Partial prefetching for faster navigation
-  partialPrefetching: true,
 
   // Image optimization — allow coin image CDNs
   images: {

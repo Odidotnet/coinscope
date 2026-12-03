@@ -29,9 +29,9 @@ export function formatCurrency(
 
   // Adjust decimal places based on price range
   if (!compact) {
-    if (value < 0.001) opts.maximumFractionDigits = 8;
-    else if (value < 1) opts.maximumFractionDigits = 4;
-    else if (value < 1000) opts.maximumFractionDigits = 2;
+    const abs = Math.abs(value);
+    if (abs > 0 && abs < 0.001) opts.maximumFractionDigits = 8;
+    else if (abs < 1) opts.maximumFractionDigits = 4;
     else opts.maximumFractionDigits = 2;
   }
 

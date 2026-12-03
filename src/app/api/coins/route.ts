@@ -21,16 +21,46 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get("category") ?? undefined;
     const sparkline = searchParams.get("sparkline") !== "false";
 
-    const cacheKey = CacheKeys.coinsList(page, perPage, currency, category);
+    const BATCH_SIZE = 100;
+    const alignsToBatch = BATCH_SIZE % perPage === 0;
 
-    const { data, cached } = await withCache<Coin[]>(
-      cacheKey,
-      CACHE_TTL.COINS_LIST,
-      () => getCoinsMarkets({ currency, page, perPage, category, sparkline })
-    );
+    let coinsSlice: Coin[];
+    let cached: boolean;
+
+    if (alignsToBatch) {
+      const globalOffset = (page - 1) * perPage;
+      const batchPage = Math.floor(globalOffset / BATCH_SIZE) + 1;
+      const offsetInBatch = globalOffset % BATCH_SIZE;
+
+      const cacheKey = CacheKeys.coinsList(batchPage, BATCH_SIZE, currency, category);
+      const result = await withCache<Coin[]>(
+        cacheKey,
+        CACHE_TTL.COINS_LIST,
+        () =>
+          getCoinsMarkets({
+            currency,
+            page: batchPage,
+            perPage: BATCH_SIZE,
+            category,
+            sparkline,
+          })
+      );
+
+      coinsSlice = result.data.slice(offsetInBatch, offsetInBatch + perPage);
+      cached = result.cached;
+    } else {
+      const cacheKey = CacheKeys.coinsList(page, perPage, currency, category);
+      const result = await withCache<Coin[]>(
+        cacheKey,
+        CACHE_TTL.COINS_LIST,
+        () => getCoinsMarkets({ currency, page, perPage, category, sparkline })
+      );
+      coinsSlice = result.data;
+      cached = result.cached;
+    }
 
     const response: ApiResponse<Coin[]> = {
-      data,
+      data: coinsSlice,
       error: null,
       cached,
       timestamp: Date.now(),

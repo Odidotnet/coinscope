@@ -10,28 +10,32 @@
 import { Coin, CoinDetail, GlobalMarketData, OHLCVData, TrendingCoin } from "@/lib/types";
 import { buildQueryString, sleep } from "@/lib/utils/formatters";
 
-const BASE_URL =
-  process.env.COINGECKO_API_KEY
-    ? process.env.COINGECKO_PRO_BASE_URL ?? "https://pro-api.coingecko.com/api/v3"
-    : process.env.COINGECKO_BASE_URL ?? "https://api.coingecko.com/api/v3";
+const RAW_API_KEY = process.env.COINGECKO_API_KEY?.trim();
+const API_KEY =
+  RAW_API_KEY && !RAW_API_KEY.startsWith("your_") ? RAW_API_KEY : undefined;
 
-const API_KEY = process.env.COINGECKO_API_KEY;
+const IS_PRO_KEY = Boolean(API_KEY && process.env.COINGECKO_PRO_API === "true");
+
+const BASE_URL = IS_PRO_KEY
+  ? process.env.COINGECKO_PRO_BASE_URL ?? "https://pro-api.coingecko.com/api/v3"
+  : process.env.COINGECKO_BASE_URL ?? "https://api.coingecko.com/api/v3";
 
 // ── Internal fetch with retry ───────────────────────────────
 
 async function cgFetch<T>(
   path: string,
   params: Record<string, string | number | boolean | undefined> = {},
-  retries = 3
+  retries = 2
 ): Promise<T> {
   const qs = buildQueryString(params);
   const url = `${BASE_URL}${path}${qs}`;
 
   const headers: Record<string, string> = {
     Accept: "application/json",
+    "User-Agent": "CoinScope/1.0",
   };
   if (API_KEY) {
-    headers["x-cg-pro-api-key"] = API_KEY;
+    headers[IS_PRO_KEY ? "x-cg-pro-api-key" : "x-cg-demo-api-key"] = API_KEY;
   }
 
   let lastError: Error | null = null;
@@ -40,15 +44,18 @@ async function cgFetch<T>(
     try {
       const res = await fetch(url, {
         headers,
-        next: { revalidate: 0 }, // We handle caching ourselves via Redis
+        signal: AbortSignal.timeout(10_000),
+        next: { revalidate: 0 }, // We handle caching ourselves via Redis / memory
       });
 
       if (res.status === 429) {
-        // Rate limited — wait and retry
-        const retryAfter = Number(res.headers.get("Retry-After") ?? "60");
-        console.warn(`[CoinGecko] Rate limited. Retrying in ${retryAfter}s...`);
-        await sleep(retryAfter * 1000);
-        continue;
+        const retryAfter = Number(res.headers.get("Retry-After") ?? "2");
+        if (attempt < retries - 1 && retryAfter <= 3) {
+          console.warn(`[CoinGecko] Rate limited. Retrying in ${retryAfter}s...`);
+          await sleep(retryAfter * 1000);
+          continue;
+        }
+        throw new Error("CoinGecko API rate limit (429). Please wait a moment and retry.");
       }
 
       if (!res.ok) {
@@ -58,9 +65,8 @@ async function cgFetch<T>(
       return res.json() as Promise<T>;
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
-      if (attempt < retries - 1) {
-        // Exponential backoff: 1s, 2s, 4s
-        await sleep(Math.pow(2, attempt) * 1000);
+      if (attempt < retries - 1 && !lastError.message.includes("429")) {
+        await sleep(Math.pow(2, attempt) * 500);
       }
     }
   }
@@ -136,10 +142,13 @@ export async function getCoinMarketChart(
   currency = "usd",
   days: number | "max" = 7
 ): Promise<{ prices: [number, number][]; total_volumes: [number, number][] }> {
+  const interval =
+    days === "max" || days > 90 ? "daily" : undefined;
+
   return cgFetch(`/coins/${id}/market_chart`, {
     vs_currency: currency,
     days,
-    interval: days <= 1 ? "minute" : days <= 90 ? "hourly" : "daily",
+    ...(interval ? { interval } : {}),
   });
 }
 

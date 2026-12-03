@@ -2,6 +2,9 @@
 // CoinScope — TypeScript Types
 // ============================================================
 
+import type { SupportedCurrency } from "@/config/constants";
+export type { SupportedCurrency };
+
 // --- Coin / Market Types ---
 
 export interface Coin {
@@ -18,6 +21,8 @@ export interface Coin {
   low_24h: number;
   price_change_24h: number;
   price_change_percentage_24h: number;
+  price_change_percentage_1h_in_currency?: number;
+  price_change_percentage_24h_in_currency?: number;
   price_change_percentage_7d_in_currency?: number;
   price_change_percentage_30d_in_currency?: number;
   market_cap_change_24h: number;
@@ -35,10 +40,16 @@ export interface Coin {
   last_updated: string;
 }
 
-export interface CoinDetail extends Coin {
+export interface CoinDetail {
+  id: string;
+  symbol: string;
+  name: string;
+  web_slug?: string;
+  categories: string[];
   description: { en: string };
   links: {
     homepage: string[];
+    whitepaper?: string;
     blockchain_site: string[];
     official_forum_url: string[];
     twitter_screen_name: string;
@@ -46,22 +57,62 @@ export interface CoinDetail extends Coin {
     subreddit_url: string;
     repos_url: { github: string[]; bitbucket: string[] };
   };
-  categories: string[];
+  image: {
+    thumb: string;
+    small: string;
+    large: string;
+  };
   genesis_date: string | null;
   sentiment_votes_up_percentage: number;
   sentiment_votes_down_percentage: number;
   watchlist_portfolio_users: number;
+  market_cap_rank: number | null;
   market_data: {
     current_price: Record<string, number>;
+    ath: Record<string, number>;
+    ath_change_percentage: Record<string, number>;
+    ath_date: Record<string, string>;
+    atl: Record<string, number>;
+    atl_change_percentage: Record<string, number>;
+    atl_date: Record<string, string>;
     market_cap: Record<string, number>;
+    market_cap_rank: number | null;
+    fully_diluted_valuation: Record<string, number>;
     total_volume: Record<string, number>;
+    high_24h: Record<string, number>;
+    low_24h: Record<string, number>;
+    price_change_24h: number | null;
+    price_change_percentage_24h: number | null;
+    price_change_percentage_7d: number | null;
+    price_change_percentage_30d: number | null;
+    price_change_percentage_1y: number | null;
     price_change_percentage_1h_in_currency: Record<string, number>;
     price_change_percentage_24h_in_currency: Record<string, number>;
     price_change_percentage_7d_in_currency: Record<string, number>;
     price_change_percentage_30d_in_currency: Record<string, number>;
     price_change_percentage_1y_in_currency: Record<string, number>;
+    total_supply: number | null;
+    max_supply: number | null;
+    circulating_supply: number | null;
+    sparkline_7d?: { price: number[] };
+    last_updated: string;
   };
   platforms: Record<string, string>;
+  last_updated: string;
+}
+
+export interface SearchCoinResult {
+  id: string;
+  name: string;
+  symbol: string;
+  thumb: string;
+  large?: string;
+  market_cap_rank: number | null;
+}
+
+export interface MarketChartData {
+  prices: [number, number][];
+  total_volumes: [number, number][];
 }
 
 export interface GlobalMarketData {
